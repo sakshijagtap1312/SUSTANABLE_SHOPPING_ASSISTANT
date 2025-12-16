@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - EcoShop</title>
+    <style>
+        /* Global Styles */
+        :root {
+            --primary-color: #2e8b57;
+            --secondary-color: #3cb371;
+            --accent-color: #f0fff0;
+            --text-color: #333;
+            --light-text: #fff;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: var(--light-text);
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn.small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .btn.danger {
+            background-color: #e74c3c;
+        }
+
+        .btn.danger:hover {
+            background-color: #c0392b;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            transition: color 0.3s ease;
+            padding: 5px 10px;
+            border-radius: var(--border-radius);
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary-color);
+            background-color: var(--accent-color);
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-actions a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        /* Main Content Styles */
+        main {
+            min-height: 80vh;
+            padding: 40px 0;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            color: var(--primary-color);
+            font-size: 2.5rem;
+        }
+
+        h3 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        /* Cart Styles */
+        .cart-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .cart-items {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-cart h3 {
+            margin-bottom: 15px;
+            color: var(--text-color);
+        }
+
+        .empty-cart p {
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+
+        .cart-item {
+            display: flex;
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .cart-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            background-color: #f5f5f5;
+            margin-right: 20px;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .cart-item-price {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .eco-rating {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .rating-bar {
+            height: 6px;
+            background-color: #ddd;
+            border-radius: 3px;
+            flex: 1;
+            margin: 0 10px;
+            overflow: hidden;
+        }
+
+        .rating-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .low-impact .rating-fill {
+            background-color: #4caf50;
+            width: 20%;
+        }
+
+        .medium-impact .rating-fill {
+            background-color: #ff9800;
+            width: 50%;
+        }
+
+        .high-impact .rating-fill {
+            background-color: #f44336;
+            width: 80%;
+        }
+
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            margin: 0 20px;
+        }
+
+        .quantity-btn {
+            width: 32px;
+            height: 32px;
+            background-color: #f5f5f5;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .quantity-input {
+            width: 50px;
+            text-align: center;
+            margin: 0 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 5px;
+            font-weight: 600;
+        }
+
+        .cart-item-total {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary-color);
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .cart-summary {
+            background-color: white;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding: 8px 0;
+        }
+
+        .summary-total {
+            font-weight: 700;
+            font-size: 1.3rem;
+            border-top: 2px solid var(--border-color);
+            padding-top: 15px;
+            margin-top: 15px;
+            color: var(--primary-color);
+        }
+
+        .eco-impact {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .eco-impact h4 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .impact-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 5px 0;
+        }
+
+        .impact-item span:last-child {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        /* Suggestions Section */
+        .suggestions {
+            margin-top: 40px;
+        }
+
+        .suggestions h3 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-image {
+            height: 160px;
+            background-color: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .product-info {
+            padding: 15px;
+        }
+
+        .product-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .product-price {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        /* Footer Styles */
+        footer {
+            background-color: var(--primary-color);
+            color: var(--light-text);
+            padding: 40px 0;
+            margin-top: 40px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+        }
+
+        .footer-section h3 {
+            color: var(--light-text);
+            margin-bottom: 20px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: var(--light-text);
+            text-decoration: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            opacity: 0.8;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 968px) {
+            .cart-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .cart-summary {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .nav-links li {
+                margin: 5px 10px;
+            }
+            
+            .cart-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .cart-item-quantity {
+                margin: 10px 0;
+            }
+            
+            .cart-item-total {
+                align-self: flex-end;
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cart-item-image {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            
+            .quantity-input {
+                width: 40px;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="/assets/html/index.html" class="logo">EcoShop</a>
+                <ul class="nav-links">
+                    <li><a href="/assets/html/index.html">Home</a></li>
+                    <li><a href="/assets/html/catalog.html">Products</a></li>
+                    <li><a href="/assets/html/dashboard.html">Dashboard</a></li>
+                </ul>
+                <div class="user-actions">
+                    <a href="/assets/html/cart.html" class="active">
+                        <i>🛒</i> Cart (<span id="cart-count">0</span>)
+                    </a>
+                    <a href="/assets/html/profile.html" class="btn">My Profile</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>Your Shopping Cart</h1>
+            
+            <div class="cart-content">
+                <div class="cart-items" id="cart-items">
+                    <!-- Cart items will be dynamically loaded -->
+                    <div class="empty-cart">
+                        <h3>Your cart is empty</h3>
+                        <p>Start adding sustainable products to make a positive impact!</p>
+                        <a href="/assets/html/catalog.html" class="btn">Browse Products</a>
+                    </div>
+                </div>
+                
+                <div class="cart-summary">
+                    <h3>Order Summary</h3>
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span id="cart-subtotal">$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Eco Savings:</span>
+                        <span id="eco-savings">-$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Rewards Earned:</span>
+                        <span id="rewards-earned">0 points</span>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>Total:</span>
+                        <span id="cart-total">$0.00</span>
+                    </div>
+                    <button class="btn" style="width: 100%; margin-top: 20px;" onclick="checkout()">Proceed to Checkout</button>
+                    
+                    <div class="eco-impact">
+                        <h4>Your Environmental Impact</h4>
+                        <div class="impact-item">
+                            <span>Carbon Saved:</span>
+                            <span id="carbon-saved">0 kg CO2</span>
+                        </div>
+                        <div class="impact-item">
+                            <span>Plastic Reduced:</span>
+                            <span id="plastic-reduced">0 items</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="suggestions">
+                <h3>More Sustainable Choices</h3>
+                <div class="products-grid" id="suggestions-container">
+                    <!-- Suggested products will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>EcoShop</h3>
+                    <p>Your sustainable shopping assistant helping you make eco-friendly choices.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="/assets/html/index.html">Home</a></li>
+                        <li><a href="/assets/html/catalog.html">Products</a></li>
+                        <li><a href="/assets/html/dashboard.html">Dashboard</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Support</h3>
+                    <ul class="footer-links">
+                        <li><a href="/assets/html/feedback.html">Feedback</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Shopping Cart JavaScript functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sample product data
+            const products = [
+                {
+                    id: 1,
+                    name: "Bamboo Toothbrush",
+                    price: 4.99,
+                    category: "personal",
+                    impact: "low",
+                    impactPercentage: 20,
+                    description: "Biodegradable alternative to plastic toothbrushes",
+                    image: "🌱"
+                },
+                {
+                    id: 3,
+                    name: "Reusable Coffee Cup",
+                    price: 18.99,
+                    category: "home",
+                    impact: "low",
+                    impactPercentage: 15,
+                    description: "Keep your drinks hot and reduce waste",
+                    image: "☕"
+                },
+                {
+                    id: 4,
+                    name: "Eco Laundry Detergent",
+                    price: 12.99,
+                    category: "home",
+                    impact: "low",
+                    impactPercentage: 25,
+                    description: "Plant-based formula, phosphate-free",
+                    image: "🧴"
+                },
+                {
+                    id: 8,
+                    name: "Shampoo Bar",
+                    price: 9.99,
+                    category: "personal",
+                    impact: "low",
+                    impactPercentage: 15,
+                    description: "Package-free, natural ingredients",
+                    image: "🧼"
+                }
+            ];
+
+            // Cart data from localStorage or empty array
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            
+            // Initialize the page
+            displayCartItems();
+            updateCartSummary();
+            loadSuggestedProducts();
+            updateCartCount();
+
+            // Display cart items
+            function displayCartItems() {
+                const cartItemsContainer = document.getElementById('cart-items');
+                
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = `
+                        <div class="empty-cart">
+                            <h3>Your cart is empty</h3>
+                            <p>Start adding sustainable products to make a positive impact!</p>
+                            <a href="catalog.html" class="btn">Browse Products</a>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                cartItemsContainer.innerHTML = '';
+                
+                cart.forEach(item => {
+                    const cartItem = document.createElement('div');
+                    cartItem.className = 'cart-item';
+                    
+                    const itemTotal = item.price * item.quantity;
+                    
+                    cartItem.innerHTML = `
+                        <div class="cart-item-image">
+                            <span>${item.image}</span>
+                        </div>
+                        <div class="cart-item-details">
+                            <div class="cart-item-title">${item.name}</div>
+                            <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+                            <div class="eco-rating ${item.impact}-impact">
+                                <span>Eco-Rating:</span>
+                                <div class="rating-bar">
+                                    <div class="rating-fill"></div>
+                                </div>
+                                <span>${item.impactPercentage}%</span>
+                            </div>
+                        </div>
+                        <div class="cart-item-quantity">
+                            <button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+                            <input type="text" class="quantity-input" value="${item.quantity}" readonly>
+                            <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                        </div>
+                        <div class="cart-item-total">$${itemTotal.toFixed(2)}</div>
+                        <button class="btn danger small" onclick="removeFromCart(${item.id})">Remove</button>
+                    `;
+                    
+                    cartItemsContainer.appendChild(cartItem);
+                });
+            }
+            
+            // Update cart summary
+            function updateCartSummary() {
+                let subtotal = 0;
+                let ecoSavings = 0;
+                let rewards = 0;
+                let carbonSaved = 0;
+                let plasticReduced = 0;
+                
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    subtotal += itemTotal;
+                    
+                    // Calculate eco savings for low-impact items
+                    if (item.impact === 'low') {
+                        ecoSavings += itemTotal * 0.1; // 10% savings for eco-friendly items
+                        rewards += item.quantity * 10; // 10 points per eco item
+                        carbonSaved += item.quantity * 0.5; // 0.5kg per eco item
+                        plasticReduced += item.quantity; // 1 plastic item reduced per eco item
+                    }
+                });
+                
+                document.getElementById('cart-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+                document.getElementById('eco-savings').textContent = `-$${ecoSavings.toFixed(2)}`;
+                document.getElementById('rewards-earned').textContent = `${rewards} points`;
+                document.getElementById('cart-total').textContent = `$${(subtotal - ecoSavings).toFixed(2)}`;
+                document.getElementById('carbon-saved').textContent = `${carbonSaved.toFixed(1)} kg CO2`;
+                document.getElementById('plastic-reduced').textContent = `${plasticReduced} items`;
+            }
+            
+            // Load suggested products
+            function loadSuggestedProducts() {
+                const suggestionsContainer = document.getElementById('suggestions-container');
+                
+                // Get low-impact products not in cart
+                const suggestedProducts = products
+                    .filter(p => p.impact === 'low' && !cart.find(item => item.id === p.id))
+                    .slice(0, 4);
+                
+                if (suggestedProducts.length === 0) return;
+                
+                suggestionsContainer.innerHTML = '';
+                
+                suggestedProducts.forEach(product => {
+                    const productCard = document.createElement('div');
+                    productCard.className = 'product-card';
+                    
+                    productCard.innerHTML = `
+                        <div class="product-image">
+                            <span>${product.image}</span>
+                        </div>
+                        <div class="product-info">
+                            <div class="product-title">${product.name}</div>
+                            <div class="product-price">$${product.price.toFixed(2)}</div>
+                            <button class="btn small" onclick="addToCart(${product.id})">Add to Cart</button>
+                        </div>
+                    `;
+                    
+                    suggestionsContainer.appendChild(productCard);
+                });
+            }
+            
+            // Update cart count in header
+            function updateCartCount() {
+                const cartCount = document.getElementById('cart-count');
+                const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+                cartCount.textContent = totalItems;
+            }
+            
+            // Save cart to localStorage
+            function saveCart() {
+                localStorage.setItem('cart', JSON.stringify(cart));
+            }
+            
+            // Add product to cart
+            window.addToCart = function(productId) {
+                const product = products.find(p => p.id === productId);
+                const existingItem = cart.find(item => item.id === productId);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({
+                        ...product,
+                        quantity: 1
+                    });
+                }
+                
+                saveCart();
+                displayCartItems();
+                updateCartSummary();
+                updateCartCount();
+                loadSuggestedProducts();
+                
+                // Show notification
+                showNotification(`${product.name} added to cart!`);
+            };
+            
+            // Remove product from cart
+            window.removeFromCart = function(productId) {
+                cart = cart.filter(item => item.id !== productId);
+                saveCart();
+                displayCartItems();
+                updateCartSummary();
+                updateCartCount();
+                loadSuggestedProducts();
+                
+                showNotification('Item removed from cart');
+            };
+            
+            // Update product quantity in cart
+            window.updateQuantity = function(productId, change) {
+                const item = cart.find(item => item.id === productId);
+                
+                if (item) {
+                    item.quantity += change;
+                    
+                    if (item.quantity <= 0) {
+                        removeFromCart(productId);
+                    } else {
+                        saveCart();
+                        displayCartItems();
+                        updateCartSummary();
+                        updateCartCount();
+                    }
+                }
+            };
+            
+            // Checkout function
+            window.checkout = function() {
+                if (cart.length === 0) {
+                    showNotification('Your cart is empty!', 'error');
+                    return;
+                }
+                
+                const totals = calculateTotals();
+                
+                // Show checkout confirmation
+                const modal = document.createElement('div');
+                modal.style.position = 'fixed';
+                modal.style.top = '0';
+                modal.style.left = '0';
+                modal.style.width = '100%';
+                modal.style.height = '100%';
+                modal.style.backgroundColor = 'rgba(0,0,0,0.5)';
+                modal.style.display = 'flex';
+                modal.style.alignItems = 'center';
+                modal.style.justifyContent = 'center';
+                modal.style.zIndex = '1000';
+                
+                modal.innerHTML = `
+                    <div style="background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 90%;">
+                        <h3 style="color: var(--primary-color); margin-bottom: 20px;">Order Confirmation</h3>
+                        <div style="margin-bottom: 20px;">
+                            <p><strong>Items:</strong> ${cart.reduce((total, item) => total + item.quantity, 0)}</p>
+                            <p><strong>Total:</strong> $${(totals.subtotal - totals.ecoSavings).toFixed(2)}</p>
+                            <p><strong>Rewards Earned:</strong> ${totals.rewards} points</p>
+                            <p><strong>Environmental Impact:</strong> Saved ${totals.carbonSaved.toFixed(1)}kg CO2</p>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="this.parentElement.parentElement.parentElement.remove()" style="flex: 1; background: #6c757d; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer;">Cancel</button>
+                            <button onclick="confirmOrder()" style="flex: 1; background: var(--primary-color); color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer;">Confirm Order</button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+            };
+            
+            // Confirm order
+            window.confirmOrder = function() {
+                const totals = calculateTotals();
+                
+                // Clear cart
+                cart = [];
+                saveCart();
+                displayCartItems();
+                updateCartSummary();
+                updateCartCount();
+                loadSuggestedProducts();
+                
+                // Remove modal
+                document.querySelector('div[style*="position: fixed"]').remove();
+                
+                showNotification(`Order placed successfully! You earned ${totals.rewards} reward points and saved ${totals.carbonSaved.toFixed(1)}kg CO2.`, 'success');
+            };
+            
+            // Calculate totals
+            function calculateTotals() {
+                let subtotal = 0;
+                let ecoSavings = 0;
+                let rewards = 0;
+                let carbonSaved = 0;
+                
+                cart.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    subtotal += itemTotal;
+                    
+                    if (item.impact === 'low') {
+                        ecoSavings += itemTotal * 0.1;
+                        rewards += item.quantity * 10;
+                        carbonSaved += item.quantity * 0.5;
+                    }
+                });
+                
+                return { subtotal, ecoSavings, rewards, carbonSaved };
+            }
+            
+            // Show notification
+            function showNotification(message, type = 'success') {
+                const notification = document.createElement('div');
+                notification.style.position = 'fixed';
+                notification.style.top = '20px';
+                notification.style.right = '20px';
+                notification.style.background = type === 'error' ? '#e74c3c' : 'var(--primary-color)';
+                notification.style.color = 'white';
+                notification.style.padding = '15px 20px';
+                notification.style.borderRadius = 'var(--border-radius)';
+                notification.style.boxShadow = 'var(--shadow)';
+                notification.style.zIndex = '1000';
+                notification.style.transition = 'all 0.3s ease';
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

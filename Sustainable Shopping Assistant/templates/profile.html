@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - EcoShop</title>
+    <style>
+        /* Global Styles */
+        :root {
+            --primary-color: #2e8b57;
+            --secondary-color: #3cb371;
+            --accent-color: #f0fff0;
+            --text-color: #333;
+            --light-text: #fff;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: var(--light-text);
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn.secondary {
+            background-color: #6c757d;
+        }
+
+        .btn.secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            transition: color 0.3s ease;
+            padding: 5px 10px;
+            border-radius: var(--border-radius);
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary-color);
+            background-color: var(--accent-color);
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-actions a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .notification-badge {
+            position: relative;
+        }
+
+        .notification-badge::after {
+            content: attr(data-count);
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Main Content Styles */
+        main {
+            min-height: 80vh;
+            padding: 40px 0;
+        }
+
+        /* Profile Styles */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .profile-avatar {
+            text-align: center;
+        }
+
+        .avatar-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .edit-avatar-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 5px 10px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .edit-avatar-btn:hover {
+            background-color: var(--accent-color);
+        }
+
+        .profile-info h1 {
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .profile-badge {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .profile-join-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .profile-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .profile-sections {
+            display: grid;
+            gap: 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .info-item label {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .info-item p {
+            margin: 0;
+        }
+
+        .preferences-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .preference-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .preference-item:last-child {
+            border-bottom: none;
+        }
+
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .connected-services {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .achievements-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .achievement-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            transition: transform 0.3s ease;
+        }
+
+        .achievement-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .achievement-icon {
+            font-size: 2rem;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+        }
+
+        .achievement-info {
+            flex: 1;
+        }
+
+        .achievement-info h4 {
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        .achievement-info p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .achievement-status {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .achievement-status.completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .achievement-status.in-progress {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        /* Footer Styles */
+        footer {
+            background-color: var(--primary-color);
+            color: var(--light-text);
+            padding: 40px 0;
+            margin-top: 40px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+        }
+
+        .footer-section h3 {
+            color: var(--light-text);
+            margin-bottom: 20px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: var(--light-text);
+            text-decoration: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            opacity: 0.8;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .nav-links li {
+                margin: 5px 10px;
+            }
+            
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .profile-actions {
+                margin-left: 0;
+                justify-content: center;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .achievement-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .profile-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .profile-actions .btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="/assets/html/index.html" class="logo">EcoShop</a>
+                <ul class="nav-links">
+                    <li><a href="/assets/html/index.html">Home</a></li>
+                    <li><a href="/assets/html/catalog.html">Products</a></li>
+                    <li><a href="/assets/html/dashboard.html">Dashboard</a></li>
+                </ul>
+                <div class="user-actions">
+                    <a href="/assets/html/notification.html" class="notification-badge" data-count="3">
+                        <i>🔔</i> <span id="notification-count">3</span>
+                    </a>
+                    <a href="/assets/html/profile.html" class="btn active">My Profile</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <div class="avatar-image">JS</div>
+                    <button class="edit-avatar-btn">Edit</button>
+                </div>
+                <div class="profile-info">
+                    <h1>Sakshi Jagtap</h1>
+                    <p class="profile-badge">🌱 Eco Champion</p>
+                    <p class="profile-join-date">Member since March 2025</p>
+                </div>
+                <div class="profile-actions">
+                    <button class="btn secondary">Edit Profile</button>
+                    <button class="btn">Settings</button>
+                </div>
+            </div>
+            
+            <div class="profile-stats">
+                <div class="stat-card">
+                    <div class="stat-value">63</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">42</div>
+                    <div class="stat-label">Eco-Friendly Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">1,250</div>
+                    <div class="stat-label">Rewards Points</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">124 kg</div>
+                    <div class="stat-label">Carbon Saved</div>
+                </div>
+            </div>
+            
+            <div class="profile-sections">
+                <div class="profile-section card">
+                    <h3>Personal Information</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Full Name</label>
+                            <p>Sakshi Jagtap</p>
+                        </div>
+                        <div class="info-item">
+                            <label>Email</label>
+                            <p>sakashi123@example.com</p>
+                        </div>
+                        <div class="info-item">
+                            <label>Location</label>
+                            <p>India</p>
+                        </div>
+                        <div class="info-item">
+                            <label>Sustainability Goals</label>
+                            <p>Reduce plastic use, Support local producers, Minimize carbon footprint</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="profile-section card">
+                    <h3>Preferences</h3>
+                    <div class="preferences-list">
+                        <div class="preference-item">
+                            <label class="checkbox">
+                                <input type="checkbox" checked> Product sustainability alerts
+                            </label>
+                        </div>
+                        <div class="preference-item">
+                            <label class="checkbox">
+                                <input type="checkbox" checked> Weekly eco-tips email
+                            </label>
+                        </div>
+                        <div class="preference-item">
+                            <label class="checkbox">
+                                <input type="checkbox" checked> Impact notifications
+                            </label>
+                        </div>
+                        <div class="preference-item">
+                            <label class="checkbox">
+                                <input type="checkbox"> Partner promotions
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="profile-section card">
+                    <h3>Connected Services</h3>
+                    <div class="connected-services">
+                        <p>No external accounts connected</p>
+                        <button class="btn">Connect Retail Accounts</button>
+                    </div>
+                </div>
+                
+                <div class="profile-section card">
+                    <h3>Rewards & Achievements</h3>
+                    <div class="achievements-grid">
+                        <div class="achievement-item">
+                            <div class="achievement-icon">🌿</div>
+                            <div class="achievement-info">
+                                <h4>Eco Starter</h4>
+                                <p>Complete your first 5 sustainable purchases</p>
+                                <span class="achievement-status completed">Completed</span>
+                            </div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">💧</div>
+                            <div class="achievement-info">
+                                <h4>Water Saver</h4>
+                                <p>Save 1000L of water through your purchases</p>
+                                <span class="achievement-status in-progress">65% Complete</span>
+                            </div>
+                        </div>
+                        <div class="achievement-item">
+                            <div class="achievement-icon">🌎</div>
+                            <div class="achievement-info">
+                                <h4>Carbon Neutral</h4>
+                                <p>Save 100kg of carbon emissions</p>
+                                <span class="achievement-status in-progress">42% Complete</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>EcoShop</h3>
+                    <p>Your sustainable shopping assistant helping you make eco-friendly choices.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="/assets/html/index.html">Home</a></li>
+                        <li><a href="/assets/html/catalog.html">Products</a></li>
+                        <li><a href="/assets/html/dashboard.html">Dashboard</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Support</h3>
+                    <ul class="footer-links">
+                        <li><a href="/assets/html/feedback.html">Feedback</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Profile page JavaScript functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize notification badge
+            const notificationCount = document.getElementById('notification-count');
+            
+            // Edit avatar functionality
+            const editAvatarBtn = document.querySelector('.edit-avatar-btn');
+            editAvatarBtn.addEventListener('click', function() {
+                alert('Avatar editing feature would open here');
+            });
+            
+            // Edit profile functionality
+            const editProfileBtn = document.querySelector('.btn.secondary');
+            editProfileBtn.addEventListener('click', function() {
+                alert('Profile editing modal would open here');
+            });
+            
+            // Settings functionality
+            const settingsBtn = document.querySelector('.profile-actions .btn:not(.secondary)');
+            settingsBtn.addEventListener('click', function() {
+                alert('Settings page would open here');
+            });
+            
+            // Connect accounts functionality
+            const connectAccountsBtn = document.querySelector('.connected-services .btn');
+            connectAccountsBtn.addEventListener('click', function() {
+                alert('Account connection modal would open here');
+            });
+            
+            // Preference toggles
+            const checkboxes = document.querySelectorAll('.preference-item input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const preference = this.parentElement.textContent.trim();
+                    const status = this.checked ? 'enabled' : 'disabled';
+                    console.log(`${preference} ${status}`);
+                });
+            });
+            
+            // Achievement hover effects
+            const achievementItems = document.querySelectorAll('.achievement-item');
+            achievementItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.boxShadow = '0 8px 15px rgba(0, 0, 0, 0.1)';
+                });
+                item.addEventListener('mouseleave', function() {
+                    this.style.boxShadow = 'none';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

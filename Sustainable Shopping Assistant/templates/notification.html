@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - EcoShop</title>
+    <style>
+        /* Global Styles */
+        :root {
+            --primary-color: #2e8b57;
+            --secondary-color: #3cb371;
+            --accent-color: #f0fff0;
+            --text-color: #333;
+            --light-text: #fff;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: var(--light-text);
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn.secondary {
+            background-color: #6c757d;
+        }
+
+        .btn.secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn.small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            transition: color 0.3s ease;
+            padding: 5px 10px;
+            border-radius: var(--border-radius);
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary-color);
+            background-color: var(--accent-color);
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-actions a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .notification-badge {
+            position: relative;
+            text-decoration: none;
+        }
+
+        .notification-badge.active {
+            color: var(--primary-color);
+            background-color: var(--accent-color);
+        }
+
+        .notification-badge::after {
+            content: attr(data-count);
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #e74c3c;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Main Content Styles */
+        main {
+            min-height: 80vh;
+            padding: 40px 0;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            color: var(--primary-color);
+            font-size: 2.5rem;
+        }
+
+        /* Notifications Styles */
+        .notifications-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .notifications-list {
+            margin-bottom: 40px;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .notification-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .notification-item.unread {
+            background-color: var(--accent-color);
+            border-radius: var(--border-radius);
+            border-bottom: 1px solid transparent;
+        }
+
+        .notification-icon {
+            font-size: 1.5rem;
+            margin-top: 5px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            border-radius: 50%;
+            box-shadow: var(--shadow);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-content h4 {
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        .notification-content p {
+            margin-bottom: 8px;
+            color: #666;
+        }
+
+        .notification-time {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .notification-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .notification-settings {
+            margin-top: 40px;
+        }
+
+        .settings-grid {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .setting-item {
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+        }
+
+        .setting-item:hover {
+            border-color: var(--primary-color);
+            background-color: var(--accent-color);
+        }
+
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .setting-item p {
+            margin: 5px 0 0 26px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Footer Styles */
+        footer {
+            background-color: var(--primary-color);
+            color: var(--light-text);
+            padding: 40px 0;
+            margin-top: 40px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+        }
+
+        .footer-section h3 {
+            color: var(--light-text);
+            margin-bottom: 20px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: var(--light-text);
+            text-decoration: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            opacity: 0.8;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .nav-links li {
+                margin: 5px 10px;
+            }
+            
+            .notifications-actions {
+                flex-direction: column;
+            }
+            
+            .notification-item {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .notification-actions {
+                align-self: flex-end;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .notification-item {
+                padding: 10px;
+            }
+            
+            .notification-content h4 {
+                font-size: 1rem;
+            }
+            
+            .notification-content p {
+                font-size: 0.9rem;
+            }
+            
+            .btn.small {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="/assets/html/index.html" class="logo">EcoShop</a>
+                <ul class="nav-links">
+                    <li><a href="/assets/html/index.html">Home</a></li>
+                    <li><a href="/assets/html/catalog.html">Products</a></li>
+                    <li><a href="/assets/html/dashboard.html">Dashboard</a></li>
+                </ul>
+                <div class="user-actions">
+                    <a href="/assets/html/notification.html" class="notification-badge active" data-count="3">
+                        <i>🔔</i> <span id="notification-count">3</span>
+                    </a>
+                    <a href="/assets/html/profile.html" class="btn">My Profile</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <h1>Notifications</h1>
+            
+            <div class="notifications-actions">
+                <button class="btn secondary" onclick="markAllAsRead()">Mark All as Read</button>
+                <button class="btn secondary" onclick="clearAllNotifications()">Clear All</button>
+            </div>
+            
+            <div class="notifications-list">
+                <div class="notification-item unread">
+                    <div class="notification-icon">🏆</div>
+                    <div class="notification-content">
+                        <h4>Reward Unlocked!</h4>
+                        <p>You've earned the "Eco Starter" badge for your first 5 sustainable purchases.</p>
+                        <div class="notification-time">2 hours ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="btn small">View</button>
+                    </div>
+                </div>
+                
+                <div class="notification-item unread">
+                    <div class="notification-icon">🌱</div>
+                    <div class="notification-content">
+                        <h4>Eco Tip Available</h4>
+                        <p>The shampoo you usually buy has a sustainable alternative with 30% less environmental impact.</p>
+                        <div class="notification-time">1 day ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="btn small">See Alternative</button>
+                    </div>
+                </div>
+                
+                <div class="notification-item unread">
+                    <div class="notification-icon">🛒</div>
+                    <div class="notification-content">
+                        <h4>Price Drop Alert</h4>
+                        <p>The eco-friendly laundry detergent in your wishlist is now 15% off.</p>
+                        <div class="notification-time">2 days ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="btn small">View Product</button>
+                    </div>
+                </div>
+                
+                <div class="notification-item">
+                    <div class="notification-icon">📊</div>
+                    <div class="notification-content">
+                        <h4>Monthly Impact Report</h4>
+                        <p>You saved 12kg of CO2 and 240L of water this month! View your full report.</p>
+                        <div class="notification-time">5 days ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="btn small">View Report</button>
+                    </div>
+                </div>
+                
+                <div class="notification-item">
+                    <div class="notification-icon">🎉</div>
+                    <div class="notification-content">
+                        <h4>Welcome to EcoShop!</h4>
+                        <p>Thanks for joining our community. Start your sustainable shopping journey today.</p>
+                        <div class="notification-time">1 week ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="btn small">Get Started</button>
+                    </div>
+                </div>
+                
+                <div class="notification-item">
+                    <div class="notification-icon">🔔</div>
+                    <div class="notification-content">
+                        <h4>New Feature Available</h4>
+                        <p>Check out our new carbon footprint calculator in the Analytics section.</p>
+                        <div class="notification-time">2 weeks ago</div>
+                    </div>
+                    <div class="notification-actions">
+                        <button class="btn small">Try It</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="notification-settings card">
+                <h3>Notification Settings</h3>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <label class="checkbox">
+                            <input type="checkbox" checked> Product recommendations
+                        </label>
+                        <p>Get alerts about sustainable alternatives</p>
+                    </div>
+                    <div class="setting-item">
+                        <label class="checkbox">
+                            <input type="checkbox" checked> Price drop alerts
+                        </label>
+                        <p>Notifications when eco-friendly products go on sale</p>
+                    </div>
+                    <div class="setting-item">
+                        <label class="checkbox">
+                            <input type="checkbox" checked> Impact reports
+                        </label>
+                        <p>Weekly and monthly environmental impact summaries</p>
+                    </div>
+                    <div class="setting-item">
+                        <label class="checkbox">
+                            <input type="checkbox" checked> Reward updates
+                        </label>
+                        <p>Notifications about points, badges, and achievements</p>
+                    </div>
+                    <div class="setting-item">
+                        <label class="checkbox">
+                            <input type="checkbox"> Marketing communications
+                        </label>
+                        <p>Updates about new features and partnerships</p>
+                    </div>
+                </div>
+                <button class="btn">Save Settings</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>EcoShop</h3>
+                    <p>Your sustainable shopping assistant helping you make eco-friendly choices.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="/assets/html/index.html">Home</a></li>
+                        <li><a href="/assets/html/catalog.html">Products</a></li>
+                        <li><a href="/assets/html/dashboard.html">Dashboard</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Support</h3>
+                    <ul class="footer-links">
+                        <li><a href="/assets/html/feedback.html">Feedback</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Notifications page JavaScript functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize notification count
+            const notificationCount = document.getElementById('notification-count');
+            let unreadCount = 3; // Initial unread count
+            
+            // Mark all as read functionality
+            window.markAllAsRead = function() {
+                const unreadNotifications = document.querySelectorAll('.notification-item.unread');
+                unreadNotifications.forEach(notification => {
+                    notification.classList.remove('unread');
+                });
+                
+                unreadCount = 0;
+                notificationCount.textContent = unreadCount;
+                updateNotificationBadge();
+                
+                alert('All notifications marked as read!');
+            };
+            
+            // Clear all notifications functionality
+            window.clearAllNotifications = function() {
+                if (confirm('Are you sure you want to clear all notifications?')) {
+                    const notificationsList = document.querySelector('.notifications-list');
+                    notificationsList.innerHTML = '<p class="no-notifications">No notifications</p>';
+                    
+                    unreadCount = 0;
+                    notificationCount.textContent = unreadCount;
+                    updateNotificationBadge();
+                }
+            };
+            
+            // Update notification badge
+            function updateNotificationBadge() {
+                const notificationBadge = document.querySelector('.notification-badge');
+                if (unreadCount > 0) {
+                    notificationBadge.setAttribute('data-count', unreadCount);
+                    notificationBadge.style.display = 'flex';
+                } else {
+                    notificationBadge.removeAttribute('data-count');
+                }
+            }
+            
+            // Notification action buttons
+            const actionButtons = document.querySelectorAll('.notification-actions .btn');
+            actionButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const notification = this.closest('.notification-item');
+                    const title = notification.querySelector('h4').textContent;
+                    
+                    // Mark as read when action is taken
+                    if (notification.classList.contains('unread')) {
+                        notification.classList.remove('unread');
+                        unreadCount--;
+                        notificationCount.textContent = unreadCount;
+                        updateNotificationBadge();
+                    }
+                    
+                    // Simulate different actions based on button text
+                    const actionText = this.textContent.trim();
+                    switch (actionText) {
+                        case 'View':
+                            alert(`Viewing: ${title}`);
+                            break;
+                        case 'See Alternative':
+                            alert(`Showing sustainable alternatives for: ${title}`);
+                            break;
+                        case 'View Product':
+                            alert(`Opening product page for: ${title}`);
+                            break;
+                        case 'View Report':
+                            alert(`Opening impact report for: ${title}`);
+                            break;
+                        case 'Get Started':
+                            alert(`Starting your EcoShop journey!`);
+                            break;
+                        case 'Try It':
+                            alert(`Trying new feature: ${title}`);
+                            break;
+                    }
+                });
+            });
+            
+            // Notification settings functionality
+            const saveSettingsBtn = document.querySelector('.notification-settings .btn');
+            saveSettingsBtn.addEventListener('click', function() {
+                const checkboxes = document.querySelectorAll('.setting-item input[type="checkbox"]');
+                const enabledSettings = [];
+                
+                checkboxes.forEach(checkbox => {
+                    if (checkbox.checked) {
+                        enabledSettings.push(checkbox.parentElement.textContent.trim());
+                    }
+                });
+                
+                // Save to localStorage (simulated)
+                localStorage.setItem('notificationSettings', JSON.stringify(enabledSettings));
+                
+                alert('Notification settings saved successfully!');
+            });
+            
+            // Load saved settings
+            function loadNotificationSettings() {
+                const savedSettings = JSON.parse(localStorage.getItem('notificationSettings') || '[]');
+                const checkboxes = document.querySelectorAll('.setting-item input[type="checkbox"]');
+                
+                checkboxes.forEach(checkbox => {
+                    const settingName = checkbox.parentElement.textContent.trim();
+                    checkbox.checked = savedSettings.includes(settingName);
+                });
+            }
+            
+            // Initialize settings on page load
+            loadNotificationSettings();
+            
+            // Individual notification click to mark as read
+            const notificationItems = document.querySelectorAll('.notification-item');
+            notificationItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    // Don't trigger if clicking action buttons
+                    if (!e.target.closest('.notification-actions')) {
+                        if (this.classList.contains('unread')) {
+                            this.classList.remove('unread');
+                            unreadCount--;
+                            notificationCount.textContent = unreadCount;
+                            updateNotificationBadge();
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

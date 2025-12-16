@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - EcoShop</title>
+    <style>
+        /* Global Styles */
+        :root {
+            --primary-color: #2e8b57;
+            --secondary-color: #3cb371;
+            --accent-color: #f0fff0;
+            --text-color: #333;
+            --light-text: #fff;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: var(--light-text);
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn.secondary {
+            background-color: #6c757d;
+        }
+
+        .btn.secondary:hover {
+            background-color: #5a6268;
+        }
+
+        .btn.large {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-links li {
+            margin-left: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            transition: color 0.3s ease;
+            padding: 5px 10px;
+            border-radius: var(--border-radius);
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary-color);
+            background-color: var(--accent-color);
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-actions a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        /* Main Content Styles */
+        main {
+            min-height: 80vh;
+            padding: 40px 0;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            color: var(--primary-color);
+            font-size: 2.5rem;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            font-size: 1.8rem;
+        }
+
+        h3 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        /* Checkout Styles */
+        .checkout-progress {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .step-circle.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .step-circle.completed {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .step-label.active {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            position: absolute;
+            top: 20px;
+            left: 10%;
+            right: 10%;
+            height: 4px;
+            background-color: #e0e0e0;
+            z-index: 1;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary-color);
+            width: 75%;
+            transition: width 0.5s ease;
+        }
+
+        .checkout-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .checkout-form {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .form-section {
+            margin-bottom: 10px;
+        }
+
+        .form-section h3 {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(46, 139, 87, 0.1);
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .payment-method {
+            border: 2px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .payment-method:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .payment-method.selected {
+            border-color: var(--primary-color);
+            background-color: var(--accent-color);
+        }
+
+        .payment-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .payment-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .payment-desc {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .payment-form {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            display: none;
+        }
+
+        .payment-form.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .upi-apps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .upi-app {
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upi-app:hover {
+            border-color: var(--primary-color);
+            background-color: var(--accent-color);
+        }
+
+        .upi-app.selected {
+            border-color: var(--primary-color);
+            background-color: var(--accent-color);
+        }
+
+        .upi-icon {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .cod-info {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .cod-info h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .cod-info ul {
+            padding-left: 20px;
+            color: #856404;
+        }
+
+        .cod-info li {
+            margin-bottom: 5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Order Summary */
+        .order-summary {
+            position: sticky;
+            top: 100px;
+        }
+
+        .order-items {
+            margin-bottom: 20px;
+        }
+
+        .order-item {
+            display: flex;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-image {
+            width: 60px;
+            height: 60px;
+            background-color: #f5f5f5;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .item-price {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .item-quantity {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding: 8px 0;
+        }
+
+        .summary-total {
+            font-weight: 700;
+            font-size: 1.3rem;
+            border-top: 2px solid var(--border-color);
+            padding-top: 15px;
+            margin-top: 15px;
+            color: var(--primary-color);
+        }
+
+        .eco-impact {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: var(--accent-color);
+            border-radius: var(--border-radius);
+        }
+
+        .impact-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 5px 0;
+        }
+
+        .impact-item span:last-child {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        /* Footer Styles */
+        footer {
+            background-color: var(--primary-color);
+            color: var(--light-text);
+            padding: 40px 0;
+            margin-top: 40px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+        }
+
+        .footer-section h3 {
+            color: var(--light-text);
+            margin-bottom: 20px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: var(--light-text);
+            text-decoration: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            opacity: 0.8;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 968px) {
+            .checkout-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .order-summary {
+                position: static;
+                order: -1;
+            }
+            
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .nav-links li {
+                margin: 5px 10px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .upi-apps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .checkout-progress {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .progress-bar {
+                display: none;
+            }
+            
+            .step-circle {
+                width: 30px;
+                height: 30px;
+                font-size: 0.9rem;
+            }
+            
+            .upi-apps {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="/assets/html/index.html" class="logo">EcoShop</a>
+                <ul class="nav-links">
+                    <li><a href="/assets/html/index.html">Home</a></li>
+                    <li><a href="/assets/html/catalog.html">Products</a></li>
+                    <li><a href="/assets/html/catalog.html">Dashboard</a></li>
+                </ul>
+                <div class="user-actions">
+                    <a href="/assets/html/cart.html">
+                        <i>🛒</i> Cart (<span id="cart-count">3</span>)
+                    </a>
+                    <a href="/assets/html/profile.html" class="btn">My Profile</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <!-- Checkout Progress -->
+            <div class="checkout-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="progress-step">
+                    <div class="step-circle completed">1</div>
+                    <div class="step-label">Cart</div>
+                </div>
+                <div class="progress-step">
+                    <div class="step-circle completed">2</div>
+                    <div class="step-label">Information</div>
+                </div>
+                <div class="progress-step">
+                    <div class="step-circle active">3</div>
+                    <div class="step-label active">Payment</div>
+                </div>
+                <div class="progress-step">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Confirmation</div>
+                </div>
+            </div>
+
+            <h1>Payment Method</h1>
+            
+            <div class="checkout-content">
+                <div class="checkout-form">
+                    <!-- Payment Methods -->
+                    <div class="form-section card">
+                        <h3>Select Payment Method</h3>
+                        <div class="payment-methods">
+                            <!-- Credit/Debit Card -->
+                            <div class="payment-method" id="credit-card" data-form="credit-card-form">
+                                <div class="payment-icon">💳</div>
+                                <div class="payment-name">Credit/Debit Card</div>
+                                <div class="payment-desc">Pay with your card</div>
+                            </div>
+
+                            <!-- UPI -->
+                            <div class="payment-method" id="upi" data-form="upi-form">
+                                <div class="payment-icon">📱</div>
+                                <div class="payment-name">UPI Payment</div>
+                                <div class="payment-desc">Instant UPI transfer</div>
+                            </div>
+
+                            <!-- Cash on Delivery -->
+                            <div class="payment-method" id="cod" data-form="cod-form">
+                                <div class="payment-icon">💰</div>
+                                <div class="payment-name">Cash on Delivery</div>
+                                <div class="payment-desc">Pay when you receive</div>
+                            </div>
+
+                            <!-- PayPal -->
+                            <div class="payment-method" id="paypal" data-form="paypal-form">
+                                <div class="payment-icon">🔵</div>
+                                <div class="payment-name">PayPal</div>
+                                <div class="payment-desc">Secure PayPal payment</div>
+                            </div>
+                        </div>
+
+                        <!-- Credit Card Form -->
+                        <div class="payment-form" id="credit-card-form">
+                            <div class="form-group">
+                                <label for="card-number">Card Number</label>
+                                <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="expiry-date">Expiry Date</label>
+                                    <input type="text" id="expiry-date" placeholder="MM/YY" maxlength="5">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cvv">CVV</label>
+                                    <input type="text" id="cvv" placeholder="123" maxlength="4">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="card-name">Name on Card</label>
+                                <input type="text" id="card-name" placeholder="Enter name as on card">
+                            </div>
+                            <div class="form-group">
+                                <label for="save-card">
+                                    <input type="checkbox" id="save-card"> Save card for future payments
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- UPI Form -->
+                        <div class="payment-form" id="upi-form">
+                            <div class="form-group">
+                                <label for="upi-id">UPI ID</label>
+                                <input type="text" id="upi-id" placeholder="yourname@upi">
+                            </div>
+                            <div class="form-group">
+                                <label>Select UPI App</label>
+                                <div class="upi-apps">
+                                    <div class="upi-app" data-app="gpay">
+                                        <div class="upi-icon">📱</div>
+                                        <div>Google Pay</div>
+                                    </div>
+                                    <div class="upi-app" data-app="phonepe">
+                                        <div class="upi-icon">📱</div>
+                                        <div>PhonePe</div>
+                                    </div>
+                                    <div class="upi-app" data-app="paytm">
+                                        <div class="upi-icon">📱</div>
+                                        <div>Paytm</div>
+                                    </div>
+                                    <div class="upi-app" data-app="bhim">
+                                        <div class="upi-icon">📱</div>
+                                        <div>BHIM UPI</div>
+                                    </div>
+                                    <div class="upi-app" data-app="amazonpay">
+                                        <div class="upi-icon">📱</div>
+                                        <div>Amazon Pay</div>
+                                    </div>
+                                    <div class="upi-app" data-app="other">
+                                        <div class="upi-icon">📱</div>
+                                        <div>Other</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn" onclick="processUPIPayment()">Pay with UPI</button>
+                        </div>
+
+                        <!-- Cash on Delivery Form -->
+                        <div class="payment-form" id="cod-form">
+                            <div class="cod-info">
+                                <h4>Cash on Delivery Information</h4>
+                                <ul>
+                                    <li>Pay when your order is delivered</li>
+                                    <li>Exact change is appreciated</li>
+                                    <li>Additional ₹20 COD charge applies</li>
+                                    <li>Delivery within 3-5 business days</li>
+                                </ul>
+                            </div>
+                            <div class="form-group">
+                                <label for="cod-instructions">Delivery Instructions (Optional)</label>
+                                <textarea id="cod-instructions" rows="3" placeholder="Any special delivery instructions..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- PayPal Form -->
+                        <div class="payment-form" id="paypal-form">
+                            <div class="form-group">
+                                <p>You will be redirected to PayPal to complete your payment securely.</p>
+                            </div>
+                            <button class="btn" onclick="processPayPalPayment()">Continue to PayPal</button>
+                        </div>
+                    </div>
+
+                    <button class="btn large" onclick="processPayment()">Complete Payment</button>
+                    <a href="shipping.html" class="btn secondary">Back to Shipping</a>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="order-summary card">
+                    <h3>Order Summary</h3>
+                    <div class="order-items">
+                        <div class="order-item">
+                            <div class="item-image">🌱</div>
+                            <div class="item-details">
+                                <div class="item-name">Bamboo Toothbrush</div>
+                                <div class="item-price">$4.99</div>
+                                <div class="item-quantity">Qty: 2</div>
+                            </div>
+                        </div>
+                        <div class="order-item">
+                            <div class="item-image">🧼</div>
+                            <div class="item-details">
+                                <div class="item-name">Shampoo Bar</div>
+                                <div class="item-price">$9.99</div>
+                                <div class="item-quantity">Qty: 1</div>
+                            </div>
+                        </div>
+                        <div class="order-item">
+                            <div class="item-image">☕</div>
+                            <div class="item-details">
+                                <div class="item-name">Reusable Coffee Cup</div>
+                                <div class="item-price">$18.99</div>
+                                <div class="item-quantity">Qty: 1</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span>$38.96</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping:</span>
+                        <span>$4.99</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Eco Savings:</span>
+                        <span style="color: var(--primary-color);">-$3.90</span>
+                    </div>
+                    <div class="summary-row" id="cod-charge" style="display: none;">
+                        <span>COD Charge:</span>
+                        <span>$0.24</span>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>Total:</span>
+                        <span id="order-total">$40.05</span>
+                    </div>
+
+                    <div class="eco-impact">
+                        <h4>Your Environmental Impact</h4>
+                        <div class="impact-item">
+                            <span>Carbon Saved:</span>
+                            <span>2.0 kg CO2</span>
+                        </div>
+                        <div class="impact-item">
+                            <span>Plastic Reduced:</span>
+                            <span>4 items</span>
+                        </div>
+                        <div class="impact-item">
+                            <span>Rewards Earned:</span>
+                            <span>40 points</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>EcoShop</h3>
+                    <p>Your sustainable shopping assistant helping you make eco-friendly choices.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="/assets/html/index.html">Home</a></li>
+                        <li><a href="/assets/html/catalog.html">Products</a></li>
+                        <li><a href="/assets/html/dashboard.html">Dashboard</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Support</h3>
+                    <ul class="footer-links">
+                        <li><a href="/assets/html/feedback.html">Feedback</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Payment Page JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize progress bar
+            updateProgressBar(75);
+            
+            // Set credit card as default selected
+            selectPaymentMethod('credit-card');
+            
+            // Payment method selection
+            const paymentMethods = document.querySelectorAll('.payment-method');
+            paymentMethods.forEach(method => {
+                method.addEventListener('click', function() {
+                    selectPaymentMethod(this.id);
+                });
+            });
+            
+            // UPI app selection
+            const upiApps = document.querySelectorAll('.upi-app');
+            upiApps.forEach(app => {
+                app.addEventListener('click', function() {
+                    upiApps.forEach(a => a.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+            
+            // Card number formatting
+            const cardNumberInput = document.getElementById('card-number');
+            if (cardNumberInput) {
+                cardNumberInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+                    let matches = value.match(/\d{4,16}/g);
+                    let match = matches && matches[0] || '';
+                    let parts = [];
+                    
+                    for (let i = 0, len = match.length; i < len; i += 4) {
+                        parts.push(match.substring(i, i + 4));
+                    }
+                    
+                    if (parts.length) {
+                        e.target.value = parts.join(' ');
+                    } else {
+                        e.target.value = value;
+                    }
+                });
+            }
+            
+            // Expiry date formatting
+            const expiryInput = document.getElementById('expiry-date');
+            if (expiryInput) {
+                expiryInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length >= 2) {
+                        e.target.value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                    }
+                });
+            }
+            
+            // Form validation setup
+            setupFormValidation();
+        });
+        
+        // Select payment method
+        function selectPaymentMethod(methodId) {
+            // Remove selected class from all methods
+            const paymentMethods = document.querySelectorAll('.payment-method');
+            paymentMethods.forEach(method => {
+                method.classList.remove('selected');
+            });
+            
+            // Hide all payment forms
+            const paymentForms = document.querySelectorAll('.payment-form');
+            paymentForms.forEach(form => {
+                form.classList.remove('active');
+            });
+            
+            // Add selected class to clicked method
+            document.getElementById(methodId).classList.add('selected');
+            
+            // Show corresponding payment form
+            const formId = document.getElementById(methodId).getAttribute('data-form');
+            document.getElementById(formId).classList.add('active');
+            
+            // Update order total for COD
+            updateOrderTotal(methodId);
+        }
+        
+        // Update order total based on payment method
+        function updateOrderTotal(methodId) {
+            const codCharge = document.getElementById('cod-charge');
+            const orderTotal = document.getElementById('order-total');
+            
+            if (methodId === 'cod') {
+                codCharge.style.display = 'flex';
+                orderTotal.textContent = '$40.29';
+            } else {
+                codCharge.style.display = 'none';
+                orderTotal.textContent = '$40.05';
+            }
+        }
+        
+        // Update progress bar
+        function updateProgressBar(percentage) {
+            document.getElementById('progress-fill').style.width = ${percentage}%;
+        }
+        
+        // Setup form validation
+        function setupFormValidation() {
+            const formInputs = document.querySelectorAll('.payment-form input');
+            
+            formInputs.forEach(input => {
+                input.addEventListener('blur', function() {
+                    validateField(this);
+                });
+            });
+        }
+        
+        // Validate individual field
+        function validateField(field) {
+            const value = field.value.trim();
+            
+            if (!value && field.id !== 'cod-instructions') {
+                field.style.borderColor = '#e74c3c';
+                return false;
+            }
+            
+            // Specific validations based on field type
+            switch(field.id) {
+                case 'card-number':
+                    if (!/^\d{16}$/.test(value.replace(/\s/g, ''))) {
+                        field.style.borderColor = '#e74c3c';
+                        return false;
+                    }
+                    break;
+                case 'expiry-date':
+                    if (!/^\d{2}\/\d{2}$/.test(value)) {
+                        field.style.borderColor = '#e74c3c';
+                        return false;
+                    }
+                    break;
+                case 'cvv':
+                    if (!/^\d{3,4}$/.test(value)) {
+                        field.style.borderColor = '#e74c3c';
+                        return false;
+                    }
+                    break;
+                case 'upi-id':
+                    if (!/^[a-zA-Z0-9.\-_]{2,49}@[a-zA-Z]{2,}$/.test(value)) {
+                        field.style.borderColor = '#e74c3c';
+                        return false;
+                    }
+                    break;
+            }
+            
+            field.style.borderColor = '#2e8b57';
+            return true;
+        }
+        
+        // Process payment
+        function processPayment() {
+            const selectedMethod = document.querySelector('.payment-method.selected').id;
+            let isValid = true;
+            
+            // Validate based on selected payment method
+            switch(selectedMethod) {
+                case 'credit-card':
+                    const cardFields = ['card-number', 'expiry-date', 'cvv', 'card-name'];
+                    cardFields.forEach(fieldId => {
+                        const field = document.getElementById(fieldId);
+                        if (!validateField(field)) {
+                            isValid = false;
+                        }
+                    });
+                    break;
+                    
+                case 'upi':
+                    const upiField = document.getElementById('upi-id');
+                    if (!validateField(upiField)) {
+                        isValid = false;
+                    }
+                    if (!document.querySelector('.upi-app.selected')) {
+                        alert('Please select a UPI app');
+                        isValid = false;
+                    }
+                    break;
+                    
+                case 'cod':
+                    // No validation needed for COD
+                    break;
+                    
+                case 'paypal':
+                    // No validation needed for PayPal
+                    break;
+            }
+            
+            if (!isValid) {
+                alert('Please fill in all required fields correctly.');
+                return;
+            }
+            
+            // Simulate payment processing
+            showLoadingState();
+            
+            setTimeout(() => {
+                // Redirect to order confirmation page
+                window.location.href = 'order-confirmation.html';
+            }, 2000);
+        }
+        
+        // Process UPI payment
+        function processUPIPayment() {
+            const upiId = document.getElementById('upi-id').value.trim();
+            const selectedApp = document.querySelector('.upi-app.selected');
+            
+            if (!upiId) {
+                alert('Please enter your UPI ID');
+                return;
+            }
+            
+            if (!selectedApp) {
+                alert('Please select a UPI app');
+                return;
+            }
+            
+            // Simulate UPI payment processing
+            showLoadingState();
+            
+            setTimeout(() => {
+                // Redirect to order confirmation page
+                window.location.href = 'order-confirmation.html';
+            }, 2000);
+        }
+        
+        // Process PayPal payment
+        function processPayPalPayment() {
+            // Simulate PayPal redirect
+            showLoadingState();
+            
+            setTimeout(() => {
+                // In a real scenario, this would redirect to PayPal
+                // For demo, we'll redirect to order confirmation
+                window.location.href = 'order-confirmation.html';
+            }, 1500);
+        }
+        
+        // Show loading state
+        function showLoadingState() {
+            const submitBtn = document.querySelector('.btn.large');
+            const originalText = submitBtn.textContent;
+            
+            submitBtn.textContent = 'Processing...';
+            submitBtn.disabled = true;
+            
+            // Revert after completion (in case of error)
+            setTimeout(() => {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
